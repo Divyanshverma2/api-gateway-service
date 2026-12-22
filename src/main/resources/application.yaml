@@ -1,0 +1,63 @@
+server:
+  port: 1019
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:3000"
+              - "http://localhost:4200"
+              - "http://localhost:5173"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+      routes:
+        - id: auth-service
+          uri: ${AUTH_SERVICE_URL:http://localhost:1017}
+          predicates:
+            - Path=/auth/**, /auth/**
+        - id: complaint-service
+          uri: ${COMPLAINT_SERVICE_URL:http://localhost:1011}
+          predicates:
+            - Path=/api/complaints, /api/complaints/**, /api/complaints, /api/complaints/**, /api/categories/**, /api/assignments/**
+        - id: escalation-service
+          uri: ${ESCALATION_SERVICE_URL:http://localhost:1012}
+          predicates:
+            - Path=/api/v1/escalations/**, /api/v1/authorities/**, /api/v1/reminders/**, /api/v1/escalations/advance/**, /api/v1/escalations/{escalationId}/follow-ups/**, /api/v1/escalations/{escalationId}/reminders/**
+        - id: document-service
+          uri: ${DOCUMENT_SERVICE_URL:http://localhost:1013}
+          predicates:
+            - Path=/api/v1/documents/**, /api/v1/evidences/**, /api/v1/applications/**, /api/v1/reports/**
+        - id: notification-tracking-service
+          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:1014}
+          predicates:
+            - Path=/api/v1/tracking/**, /api/v1/notifications/**, /api/v1/dashboard/**, /api/v1/notification-preferences/**
+        - id: user-service
+          uri: ${USER_SERVICE_URL:http://localhost:1016}
+          predicates:
+            - Path=/users/**, /users/**
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dXBncmlldmFuY2UtZ2F0ZXdheS1zZWNyZXQta2V5LW11c3QtYmUtYXQtbGVhc3QtMzItYnl0ZXM=}
+    auth-required: ${GATEWAY_AUTH_REQUIRED:true}
+    open-paths: /auth/login,/auth/register,/auth/validate,/auth/validate-token,/auth/refresh-token,/auth/forgot-password,/auth/reset-password,/auth/verify-otp,/auth/resend-otp,/api/v1/auth/login,/api/v1/auth/register,/api/v1/auth/validate,/api/v1/auth/validate-token,/api/v1/auth/refresh-token,/api/v1/auth/forgot-password,/api/v1/auth/reset-password,/api/v1/auth/verify-otp,/api/v1/auth/resend-otp,/api/v1/users/authenticate,/api/v1/citizens/register,/actuator/health
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+
